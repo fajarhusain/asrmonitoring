@@ -58,7 +58,7 @@ class UserController extends Controller
         $kecamatanIds = $data['kecamatan_ids'] ?? [];
         if ($data['role'] === Role::Manager->value) {
             $kecamatanIds = [];
-        } elseif (empty($kecamatanIds)) {
+        } elseif ($data['role'] !== Role::SuperAdmin->value && empty($kecamatanIds)) {
             throw ValidationException::withMessages(['kecamatan_ids' => 'Pilih minimal satu kecamatan untuk user ASR.']);
         }
         unset($data['kecamatan_ids']);

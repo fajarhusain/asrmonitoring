@@ -6,6 +6,7 @@ enum Role: string
 {
     use HasOptions;
 
+    case SuperAdmin = 'superadmin';
     case AsrAdmin = 'asr_admin';
     case AsrVerifier = 'asr_verifikator';
     case AsrArea = 'asr_wilayah';
@@ -14,6 +15,7 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
+            self::SuperAdmin => 'Superadmin',
             self::AsrAdmin => 'Admin ASR',
             self::AsrVerifier => 'Verifikator ASR',
             self::AsrArea => 'ASR Wilayah',

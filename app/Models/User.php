@@ -48,6 +48,8 @@ class User extends Authenticatable
 
     public function canAccessKecamatan(?int $kecamatanId): bool
     {
+        if ($this->role === Role::SuperAdmin) return true;
+
         return $this->isAsr() && $kecamatanId !== null && $this->kecamatans()->whereKey($kecamatanId)->exists();
     }
 

@@ -92,6 +92,9 @@ class DailyCloseShift extends Model
     /** Manajer hanya melihat KDMP miliknya; ASR melihat semua laporan selain draft. */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
+        if ($user->role === Role::SuperAdmin) {
+            return;
+        }
         if ($user->role === Role::Manager) {
             $query->where('kdmp_id', $user->kdmp_id ?? 0);
         } else {

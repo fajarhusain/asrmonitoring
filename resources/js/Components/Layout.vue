@@ -132,7 +132,7 @@ function toggleSidebar() {
                     ><MenuIcon :name="icon" /><span class="nav-text">{{ label }}</span></span
                 ><span v-if="n" class="count">{{ n }}</span></Link
             >
-            <template v-if="user?.role === 'asr_admin'">
+            <template v-if="['asr_admin', 'superadmin'].includes(user?.role)">
                 <div class="group">Pengaturan</div>
                 <Link
                     v-for="[href, label, icon] in admin"

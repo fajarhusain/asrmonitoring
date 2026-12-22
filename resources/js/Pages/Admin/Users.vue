@@ -31,7 +31,8 @@ const reset = (u) => confirm(`Buat kata sandi sementara baru untuk ${u.name}? Sa
         <div class="grid"><Field label="Nama" :error="form.errors.name"><input v-model="form.name" required></Field><Field label="Email" :error="form.errors.email"><input v-model="form.email" type="email" required></Field><Field label="WhatsApp" hint="Gunakan nomor aktif, misalnya 081234567890." :error="form.errors.phone"><input v-model="form.phone" type="tel" inputmode="tel" placeholder="08…"></Field>
             <Field label="Peran" :error="form.errors.role"><select v-model="form.role"><option v-for="(l, r) in roles" :key="r" :value="r">{{ l }}</option></select></Field>
             <Field v-if="form.role === 'manajer_kdmp'" label="KDMP" :error="form.errors.kdmp_id"><select v-model="form.kdmp_id"><option v-for="k in kdmps" :key="k.id" :value="k.id">{{ k.name }}</option></select></Field>
-            <Field v-else label="Wilayah kecamatan (pilih beberapa)" :error="form.errors.kecamatan_ids"><select v-model="form.kecamatan_ids" multiple size="7" required><option v-for="k in kecamatans" :key="k.id" :value="k.id">{{ k.name }}</option></select></Field></div>
+            <Field v-else-if="form.role !== 'superadmin'" label="Wilayah kecamatan (pilih beberapa)" :error="form.errors.kecamatan_ids"><select v-model="form.kecamatan_ids" multiple size="7" required><option v-for="k in kecamatans" :key="k.id" :value="k.id">{{ k.name }}</option></select></Field>
+            <p v-else class="note">Superadmin memiliki akses ke semua wilayah dan fitur.</p></div>
         <label class="check"><input v-model="form.is_active" type="checkbox">Aktif</label>
         <div class="row"><button class="btn primary" :disabled="form.processing">Simpan</button><button type="button" class="btn" @click="dlg.close()">Batal</button></div>
     </form></dialog>

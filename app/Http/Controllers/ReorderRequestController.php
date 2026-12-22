@@ -22,7 +22,7 @@ class ReorderRequestController extends Controller
         abort_unless($user->isAsr() || ($user->role === Role::Manager && $user->kdmp_id), 403);
         $orders = ReorderRequest::with(['kdmp.kecamatan', 'manager', 'items'])
             ->when($user->role === Role::Manager, fn ($q) => $q->where('kdmp_id', $user->kdmp_id))
-            ->when($user->isAsr(), fn ($q) => $q->whereHas('kdmp', fn ($k) => $k->whereIn('kecamatan_id', $user->kecamatans()->select('kecamatans.id'))))
+            ->when($user->isAsr() && $user->role !== Role::SuperAdmin, fn ($q) => $q->whereHas('kdmp', fn ($k) => $k->whereIn('kecamatan_id', $user->kecamatans()->select('kecamatans.id'))))
             ->latest('id')->get()
             ->map(fn ($o) => [
                 'id' => $o->id,

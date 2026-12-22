@@ -40,16 +40,18 @@ final class ReportFilter
             $f->kdmpId = $user->kdmp_id ?? 0;
             $f->kecamatanId = null;
         } else {
-            $allowed = $user->kecamatans()->pluck('kecamatans.id')->all();
-            $f->allowedKecamatanIds = $allowed;
-            if ($f->kecamatanId !== null && ! in_array($f->kecamatanId, $allowed, true)) {
-                throw ValidationException::withMessages(['kecamatan_id' => 'Kecamatan ini bukan wilayah penugasan Anda.']);
-            }
-            if ($f->kdmpId !== null && ! \App\Models\Kdmp::whereKey($f->kdmpId)->whereIn('kecamatan_id', $allowed)->exists()) {
-                throw ValidationException::withMessages(['kdmp_id' => 'KDMP ini bukan wilayah penugasan Anda.']);
-            }
-            if ($f->kecamatanId === null && count($allowed) === 1) {
-                $f->kecamatanId = $allowed[0];
+            if ($user->role !== \App\Enums\Role::SuperAdmin) {
+                $allowed = $user->kecamatans()->pluck('kecamatans.id')->all();
+                $f->allowedKecamatanIds = $allowed;
+                if ($f->kecamatanId !== null && ! in_array($f->kecamatanId, $allowed, true)) {
+                    throw ValidationException::withMessages(['kecamatan_id' => 'Kecamatan ini bukan wilayah penugasan Anda.']);
+                }
+                if ($f->kdmpId !== null && ! \App\Models\Kdmp::whereKey($f->kdmpId)->whereIn('kecamatan_id', $allowed)->exists()) {
+                    throw ValidationException::withMessages(['kdmp_id' => 'KDMP ini bukan wilayah penugasan Anda.']);
+                }
+                if ($f->kecamatanId === null && count($allowed) === 1) {
+                    $f->kecamatanId = $allowed[0];
+                }
             }
         }
 

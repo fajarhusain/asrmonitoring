@@ -56,8 +56,8 @@ class HomeController extends Controller
     public static function filterOptions(?\App\Models\User $user = null): array
     {
         return [
-            'kecamatans' => Kecamatan::when($user?->isAsr(), fn ($q) => $q->whereIn('id', $user->kecamatans()->select('kecamatans.id')))->orderBy('name')->get(['id', 'name']),
-            'kdmps' => Kdmp::when($user?->isAsr(), fn ($q) => $q->whereIn('kecamatan_id', $user->kecamatans()->select('kecamatans.id')))->orderBy('name')->get(['id', 'name', 'kecamatan_id']),
+            'kecamatans' => Kecamatan::when($user?->isAsr() && $user->role !== Role::SuperAdmin, fn ($q) => $q->whereIn('id', $user->kecamatans()->select('kecamatans.id')))->orderBy('name')->get(['id', 'name']),
+            'kdmps' => Kdmp::when($user?->isAsr() && $user->role !== Role::SuperAdmin, fn ($q) => $q->whereIn('kecamatan_id', $user->kecamatans()->select('kecamatans.id')))->orderBy('name')->get(['id', 'name', 'kecamatan_id']),
             'statuses' => ReportStatus::options(),
         ];
     }
