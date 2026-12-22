@@ -1,0 +1,17 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@fontsource-variable/public-sans": "^5.3.1",
+        "@inertiajs/vue3": "^2.3.29",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "laravel-vite-plugin": "^3.2.1",
+        "vite": "^8.4.5",
+        "vue": "^3.5.48"
+    }
+}
