@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,10 +39,26 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'auth' => fn () => ($u = $request->user()) ? [
-                'name' => $u->name, 'role' => $u->role->value, 'roleLabel' => $u->role->label(), 'isAsr' => $u->isAsr(),
-                'kdmp' => $u->kdmp?->name, 'unread' => $u->unreadNotifications()->count(),
-            ] : null,
+            'auth' => fn () => ($u = $request->user()) ? (function () use ($u) {
+                $kdmp = $u->role === Role::Manager ? $u->kdmp : null;
+                $kecamatanId = $kdmp?->kecamatan_id;
+                $asrName = null;
+                if ($kecamatanId !== null) {
+                    $asrName = User::where('is_active', true)
+                        ->where('role', Role::AsrArea->value)
+                        ->whereHas('kecamatans', fn ($q) => $q->whereKey($kecamatanId))
+                        ->orderBy('id')->value('name');
+                    $asrName ??= User::where('is_active', true)
+                        ->where('role', Role::AsrVerifier->value)
+                        ->whereHas('kecamatans', fn ($q) => $q->whereKey($kecamatanId))
+                        ->orderBy('id')->value('name');
+                }
+
+                return [
+                    'name' => $u->name, 'role' => $u->role->value, 'roleLabel' => $u->role->label(), 'isAsr' => $u->isAsr(),
+                    'kdmp' => $kdmp?->name, 'asrName' => $asrName, 'unread' => $u->unreadNotifications()->count(),
+                ];
+            })() : null,
             'flash' => fn () => ['success' => $request->session()->get('success'), 'secret' => $request->session()->get('secret')],
         ];
     }
